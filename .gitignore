@@ -1,0 +1,7 @@
+.tools/
+dist/
+SPEC.md
+e2e/artifacts/
+e2e/node_modules/
+# build.ps1 核對過雜湊後從 third_party 複製進來，給 go:embed 用
+app/internal/vbcable/payload/*.zip

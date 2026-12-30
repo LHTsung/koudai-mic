@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#f3f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171a18" media="(prefers-color-scheme: dark)">
+<title>口袋麥</title>
+<style>
+:root{--bg:#f3f1ea;--ink:#1d211f;--dim:#666c67;--line:#d5d2c6;--key:#1d211f;--keyink:#f3f1ea;--live:#d8432b;--ok:#2c7a51;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#171a18;--ink:#eceae2;--dim:#979d98;--line:#343935;--key:#eceae2;--keyink:#171a18;--live:#f0604a;--ok:#62bd8b}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,"PingFang TC","Microsoft JhengHei UI",sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+main{min-height:100dvh;max-width:480px;margin:auto;padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 24px);display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+header b{font-size:17px}
+#pc{color:var(--dim);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;padding:24px 0;text-align:center}
+#mic{position:relative;width:208px;height:208px;border-radius:50%;border:0;background:var(--key);color:var(--keyink);font-family:inherit;font-weight:600;font-size:24px;line-height:1.2;touch-action:manipulation}
+#mic::before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--live);opacity:0;transform:scale(calc(1.05 + var(--lv,0)*.3));transition:transform .09s linear}
+#mic.live{background:var(--live);color:#fff}
+#mic.live::before{opacity:.75}
+#mic.muted{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink)}
+#mic.muted::before{opacity:0}
+#mic:disabled{opacity:.55}
+#mic:focus-visible,.row button:focus-visible{outline:3px solid var(--ok);outline-offset:5px}
+h1{font-size:24px;line-height:1.35;font-weight:650;text-wrap:balance}
+#hint{color:var(--dim);margin-top:8px;max-width:22em;text-wrap:pretty}
+.row{border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px}
+.row small{display:block;color:var(--dim);font-size:14px;line-height:1.4}
+.row label{flex:1;padding:10px 0}
+.row button{min-height:44px;padding:0 4px;border:0;background:none;color:var(--live);font:inherit;font-weight:600}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;transition:background .15s;flex:none}
+input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+input[type=checkbox]:checked{background:var(--ok)}
+input[type=checkbox]:checked::after{transform:translateX(20px)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header><b>口袋麥</b><span id="pc"></span></header>
+  <section class="stage">
+    <button id="mic" type="button">開始</button>
+    <div role="status"><h1 id="title"></h1><p id="hint"></p></div>
+  </section>
+  <section id="opts">
+    <div class="row"><label for="nr">降低環境噪音<small>錄樂器或音樂時請關閉</small></label><input id="nr" type="checkbox" checked></div>
+    <div class="row" id="stopRow" hidden><span>停止後，電腦會換回原本的麥克風</span><button id="stop" type="button">停止</button></div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

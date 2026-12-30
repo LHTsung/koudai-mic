@@ -1,0 +1,14 @@
+{
+  "name": "koudai-mic-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node run.mjs",
+    "shots": "node phone-shots.mjs"
+  },
+  "dependencies": {
+    "jsqr": "1.4.0",
+    "playwright-core": "1.56.1",
+    "pngjs": "7.0.0"
+  }
+}

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>口袋麥</title>
+<style>
+:root{--bg:#f3f1ea;--ink:#1d211f;--dim:#666c67;--line:#d5d2c6;--live:#d8432b;--ok:#2c7a51;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#171a18;--ink:#eceae2;--dim:#979d98;--line:#343935;--live:#f0604a;--ok:#62bd8b}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI","Microsoft JhengHei UI",sans-serif;user-select:none;cursor:default;overflow:hidden}
+main{height:100%;padding:24px 28px 16px;display:flex;flex-direction:column}
+section{flex:1;min-height:0;display:flex;flex-direction:column}
+h1{font-size:22px;line-height:1.35;font-weight:600;text-wrap:balance}
+p{color:var(--dim);margin-top:6px;text-wrap:pretty}
+button{font:inherit;font-weight:600;min-height:40px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink)}
+button:hover{border-color:var(--ink)}
+button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.main:hover{opacity:.88}
+button:disabled{opacity:.5}
+button.text{border:0;padding:0;min-height:32px;font-weight:400;color:var(--dim);text-decoration:underline;text-underline-offset:3px}
+button.text:hover{color:var(--ink)}
+:focus-visible{outline:2px solid var(--ok);outline-offset:3px}
+.qr{align-self:center;margin:22px 0;background:#fff;padding:14px;border-radius:10px;border:1px solid var(--line)}
+.qr img{display:block;width:264px;height:264px;image-rendering:pixelated}
+ul{list-style:none;padding:0;margin:22px 0;border-top:1px solid var(--line)}
+li{border-bottom:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;gap:16px}
+li span:last-child{color:var(--dim);flex:none}
+li.done span:last-child{color:var(--ok)}
+.meter{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:26px 0 8px}
+.meter i{display:block;height:100%;width:100%;background:var(--live);transform-origin:left;transform:scaleX(0);transition:transform .1s linear}
+.muted .meter i{background:var(--dim)}
+.use{border-left:3px solid var(--ok);padding:2px 0 2px 14px;margin-top:24px}
+.use b{user-select:text}
+.err{color:var(--live);margin-top:14px}
+.push{margin-top:auto}
+.small{font-size:13px}
+footer{border-top:1px solid var(--line);margin-top:16px;padding-top:10px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+footer label{display:flex;gap:8px;align-items:center;font-size:13px}
+input{accent-color:var(--ok);width:16px;height:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <section id="setup" hidden>
+    <h1>第一次使用，要先準備兩樣東西</h1>
+    <p>只需要做一次。Windows 會詢問是否允許變更，請按「是」。</p>
+    <ul>
+      <li id="cable"><span>虛擬麥克風 VB-CABLE</span><span></span></li>
+      <li id="fw"><span>允許手機從區域網路連進來</span><span></span></li>
+    </ul>
+    <div><button class="main" id="doSetup">開始準備</button></div>
+    <p class="err" data-err></p>
+    <p class="push small">VB-CABLE 是 VB-Audio 的軟體，屬於自由捐助（donationware），歡迎到 <button class="text small" data-act="vb">www.vb-cable.com</button> 支持作者。</p>
+  </section>
+
+  <section id="reboot" hidden>
+    <h1>請重新開機一次</h1>
+    <p>虛擬麥克風已經裝好，但 Windows 要重新開機後才會啟用。開機後再打開口袋麥即可。</p>
+  </section>
+
+  <section id="waiting" hidden>
+    <h1>用 iPhone 相機掃描</h1>
+    <p>手機和電腦要在同一個 Wi-Fi。掃過一次後，直接重開那個網頁就能連線。</p>
+    <div class="qr"><img id="qr" alt="連線用的 QR code"></div>
+    <p class="err" data-err></p>
+    <p class="push small">連不上？確認電腦沒有開 VPN，或 <button class="text small" data-act="copy">複製連結</button> 傳到手機開啟。</p>
+  </section>
+
+  <section id="connected" hidden>
+    <h1 id="who"></h1>
+    <p id="whoSub"></p>
+    <div class="meter"><i id="lv"></i></div>
+    <p class="small" id="lat"></p>
+    <div class="use"><b id="micName"></b><p id="useHint"></p></div>
+    <p class="err" data-err></p>
+    <div class="push"><button data-act="disconnect">中斷連線</button></div>
+  </section>
+
+  <footer id="foot" hidden>
+    <label><input type="checkbox" id="auto">連線時自動設為預設麥克風</label>
+    <button class="text small" data-act="reset" title="舊的 QR code 會失效">更換 QR code</button>
+  </footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const act = (name, value = '') => window.goAction && window.goAction(name, String(value));
+window.render = s => {
+  for (const id of ['setup', 'reboot', 'waiting', 'connected']) $(id).hidden = id !== s.phase;
+  $('foot').hidden = s.phase !== 'waiting' && s.phase !== 'connected';
+  for (const e of document.querySelectorAll('[data-err]')) e.textContent = s.error || '';
+  for (const [id, ok] of [['cable', s.cable], ['fw', s.firewall]]) {
+    $(id).className = ok ? 'done' : '';
+    $(id).lastElementChild.textContent = ok ? '已完成' : s.busy ? '處理中…' : '尚未完成';
+  }
+  $('doSetup').disabled = s.busy;
+  $('doSetup').textContent = s.busy ? '準備中，約需一分鐘' : '開始準備';
+  if (s.qr && $('qr').getAttribute('src') !== s.qr) $('qr').src = s.qr;
+  $('auto').checked = s.autoDefault;
+  $('who').textContent = s.muted ? `${s.phone} 已靜音` : `正在使用 ${s.phone} 收音`;
+  $('whoSub').textContent = s.muted ? '在手機上按「取消靜音」就會恢復。' : '對著手機說話，下面的音量條會跟著動。';
+  $('lat').textContent = s.latencyMs ? `電腦端緩衝 ${s.latencyMs} 毫秒` : '';
+  $('micName').textContent = s.micName;
+  $('useHint').textContent = s.autoDefault
+    ? '已設為 Windows 預設麥克風。如果 App 收不到聲音，請在它的設定裡把麥克風選成上面這個名稱。'
+    : '請在 Discord、LINE、Teams 等 App 的設定裡，把麥克風選成上面這個名稱。';
+  document.body.classList.toggle('muted', s.muted);
+};
+window.level = v => { $('lv').style.transform = `scaleX(${v})`; };
+$('doSetup').onclick = () => act('setup');
+$('auto').onchange = e => act('autoDefault', e.target.checked);
+for (const b of document.querySelectorAll('[data-act]')) b.onclick = () => {
+  act(b.dataset.act);
+  if (b.dataset.act === 'copy') { b.textContent = '已複製'; setTimeout(() => b.textContent = '複製連結', 1500); }
+};
+document.addEventListener('contextmenu', e => e.preventDefault());
+act('ready');
+</script>
+</body>
+</html>
