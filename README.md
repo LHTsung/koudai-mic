@@ -4,7 +4,7 @@
 
 ## 怎麼用
 
-1. **在電腦打開 `KoudaiMic.exe`。**
+1. **在電腦[下載 `KoudaiMic.exe`](https://github.com/LHTsung/koudai-mic/releases/latest/download/KoudaiMic.exe) 並打開。**
    如果出現藍色的「Windows 已保護您的電腦」，按「**其他資訊**」，再按「**仍要執行**」。這是因為程式沒有購買簽章，不是偵測到病毒。
    第一次使用要按「**開始準備**」，Windows 詢問是否允許變更時按「**是**」。如果畫面請你重新開機，開機後再打開一次。
 2. **用 iPhone 的「相機」掃描畫面上的 QR code**，點跳出來的網頁，用 Safari 開啟。手機和電腦要在同一個 Wi-Fi。
